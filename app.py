@@ -1,5 +1,9 @@
-tkfrom flask import Flask
+from flask import Flask
+
+from hachi_chat import chat
+
 app = Flask(__name__)
+app.register_blueprint(chat)
 
 @app.route("/")
 def home():
