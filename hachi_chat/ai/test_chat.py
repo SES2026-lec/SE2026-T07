@@ -2,7 +2,8 @@ import os
 import unittest
 from unittest.mock import patch
 from flask import Flask
-from . import chat, questions
+from .. import chat
+from . import questions
 
 
 class ChatTests(unittest.TestCase):
@@ -34,7 +35,7 @@ class ChatTests(unittest.TestCase):
             self.assertEqual(self.send(q).status_code, 400)
         self.assertEqual(self.send("質問", token="bad").status_code, 400)
 
-    @patch("hachi_chat.requests.post")
+    @patch("hachi_chat.ai.requests.post")
     def test_dify(self, post):
         os.environ["DIFY_API_KEY"] = "fake-test-key"
         self.assertNotIn(b"fake-test-key", self.client.get("/chatbot").data)

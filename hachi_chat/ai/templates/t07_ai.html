@@ -1,0 +1,8 @@
+{% extends 't07_base.html' %}
+{% block scripts %}
+<script>
+const docs={{docs|tojson}},qs={{questions|tojson}},apiUrl={{url_for('hachi_chat.ai.respond')|tojson}}
+const notice={{live|tojson}}?'質問をDifyに送信します。個人情報は入力しないでください。':'資料検索デモ · 八王子市の資料をもとに回答します。'
+</script>
+<script src="{{url_for('.static',filename='page.js')}}"></script>
+{% endblock %}
