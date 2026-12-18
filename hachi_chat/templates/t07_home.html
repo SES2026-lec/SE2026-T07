@@ -1,0 +1,29 @@
+{% extends 't07_base.html' %}
+{% block title %}ホーム{% endblock %}
+{% block body %}
+<section class="welcome">
+<canvas class="land"></canvas>
+<h1>ようこそ、八王子へ。</h1>
+<p>暮らしの疑問を解決して、<wbr>地域の人とつながろう。</p>
+</section>
+<section class="hub">
+{% for key,title,desc,symbol in [
+('ai','AIに相談','暮らしの疑問をチャットで気軽に質問できます。','MessageCircleQuestion'),
+('board','地域の掲示板','地域の人と質問や回答をやり取りする場所です。','UsersRound'),
+('search','地域情報検索','ごみ出しや転入手続きなど、暮らしの情報を探す場所です。','Search'),
+('auth','登録・ログイン','アカウントの作成とログインはこちらから。','UserRound')] %}
+<button class="tile {{key}}" onclick="go('{{key}}')"><span class="badge" data-icon="{{symbol}}"></span>
+<strong>{{title}}</strong>{% if key!="ai" %}<small class="tag">準備中</small>{% endif %}<span class="desc">{{desc}}</span><span class="arrow" data-icon="ChevronRight"></span></button>
+{% endfor %}
+</section>
+<section class="quick">
+<h2>よくある質問</h2>
+{% for question in ['ごみ袋はどこで買える？','転入届の受付窓口はどこ？','自治会に入るにはどうしたらいい？'] %}
+<button data-icon="ChevronRight" onclick="sessionStorage.setItem(tabKey+'question',this.textContent);goToChat()">{{question}}</button>
+{% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script>
+function goToChat(){location.assign(routes.ai+'?ask=1')}
+paint($('.land'))
+</script>{% endblock %}

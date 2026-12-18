@@ -1,0 +1,4 @@
+/* AI相談画面専用 */
+.compose button:disabled {
+  opacity: 0.55;
+}

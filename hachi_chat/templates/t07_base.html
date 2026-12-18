@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}AIに相談{% endblock %}｜八王子くらし相談</title>
+<link rel="stylesheet" href="{{ url_for('hachi_chat.static',filename='style.css') }}">
+{% if request.blueprint != "hachi_chat" %}<link rel="stylesheet" href="{{ url_for(request.blueprint+'.static',filename='page.css') }}">{% endif %}
+</head>
+<body>
+<header><div class="bar">
+<button class="brand" onclick="go('top')"><canvas id="face"></canvas>八王子くらし</button>
+<nav>
+{% for name,label,icon in [("top","ホーム","House"),('ai','AIに相談','MessageCircle'),('search','地域情報','Search'),('board','掲示板','UsersRound')] %}
+<button class="{{ 'on' if (name=="top" and request.endpoint=="hachi_chat.home") or request.blueprint=='hachi_chat.'+name }}" onclick="go('{{name}}')" data-icon="{{ icon }}">{{label}}</button>
+{% endfor %}
+</nav>
+<div class="right">
+<button onclick="openHistory()" aria-label="相談履歴" id="past" data-icon="History"></button>
+<button class="login" onclick="go('auth')" id="user" data-icon="UserRound">ログイン</button>
+</div></div></header>
+<main>{% block body %}{% endblock %}</main>
+<footer>授業用プレビュー　·　八王子市の公式サービスではありません</footer>
+<dialog><div id="dialogBody"></div></dialog>
+<script src="{{url_for('hachi_chat.static',filename='art.js')}}"></script>
+<script src="{{url_for('hachi_chat.static',filename='icons.js')}}"></script>
+<script>
+const routes = {{dict(top=url_for("hachi_chat.home"),ai=url_for('hachi_chat.ai.page'),board=url_for('hachi_chat.board.page'),auth=url_for('hachi_chat.auth.login'),search=url_for('hachi_chat.search.page'))|tojson}};
+const tabKey = 't07:ai:';
+</script>
+<script src="{{url_for('hachi_chat.static',filename='shared.js')}}"></script>
+{% block scripts %}{% endblock %}
+</body></html>
