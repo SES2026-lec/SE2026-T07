@@ -119,7 +119,7 @@ async function ask(q) {
     });
     const data = await r.json();
     if (!r.ok)
-      Object.assign(row, {
+      Object.assign(row, data, {
         mode: "error",
         error: data.error || "送信できませんでした。",
       });
@@ -136,16 +136,35 @@ async function ask(q) {
       showChat(active);
   }
 }
+function references(row) {
+  if (!row.refs?.length) return "";
+  const label = row.origin === "saved"
+    ? "市のサイトに接続できないため保存資料を使用。最新情報はリンク先をご確認ください。"
+    : "八王子市公式サイトから取得";
+  return "<br><small>" + label + "</small>" + row.refs.map((s) => {
+    if (!/^https:\/\/www\.city\.hachioji\.tokyo\.jp\//.test(s.url)) return "";
+    const link = sources({sources: [{url: esc(s.url), label: esc(s.label), date: esc(s.date)}]});
+    if (!s.checked) return link;
+    return link + "<small>取得 " + esc(s.checked) + "（日本時間）</small>" +
+      "<details><summary>公式ページの抜粋を読む</summary>" + esc(s.excerpt) + "…</details>";
+  }).join("");
+}
 function reply(row, n) {
   if (row.mode === "loading")
     return '<span role="status">回答を準備しています…</span>';
   if (row.mode === "error")
     return (
-      esc(row.error) +
+      esc(row.error) + references(row) +
       '<br><button class="outline" onclick="ask(calls[active][' +
       n +
       '].q)">再送信</button>'
     );
+  if (row.mode === "missing") return esc(row.answer);
+  if (row.refs) {
+    const label = row.mode === "dify" ? "Dify · AI回答" : "資料検索デモ · 保存済みの要約";
+    return "<small>" + label + "</small><br>" + esc(row.answer) + references(row);
+  }
+  // 更新前に保存したタブ内の履歴
   if (row.mode !== "dify")
     return "<small>資料検索デモ</small><br>" + answer(row.i);
   let ref =
